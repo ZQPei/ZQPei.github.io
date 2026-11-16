@@ -1,6 +1,6 @@
 # ZQPei.github.io
 
-Personal blog and profile site built with [Hugo](https://gohugo.io/) and [Stack](https://github.com/CaiJimmy/hugo-theme-stack) theme.
+Personal blog built with [Hugo](https://gohugo.io/) and [Stack](https://github.com/CaiJimmy/hugo-theme-stack) theme.
 
 **Live site**: [zqpei.github.io](https://zqpei.github.io)
 
@@ -56,7 +56,6 @@ tags:
 ├── content/
 │   ├── blog/               # Blog posts → /blog
 │   └── page/               # Static pages
-│       ├── profile/        # → /profile
 │       ├── archives/       # → /archives
 │       └── search/         # → /search
 ├── assets/icons/           # Custom SVG icons

@@ -14,7 +14,7 @@ favicon = "/images/favicon.png"
   compact = false
   emoji = ""
   subtitle = "Software Engineer | AI Infrastructure | CUDA | Deep Learning Compilers"
-  avatar = "images/noor-avatar.webp"
+  avatar = "images/noor-smile.png"
 
 [article]
   headingAnchor = true

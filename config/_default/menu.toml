@@ -1,3 +1,12 @@
+[[main]]
+  identifier = "game"
+  name = "游戏"
+  url = "/game/"
+  weight = -50
+
+  [main.params]
+    icon = "link"
+
 [[social]]
   identifier = "github"
   name = "GitHub"

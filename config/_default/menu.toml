@@ -1,6 +1,6 @@
 [[main]]
   identifier = "game"
-  name = "游戏"
+  name = "Games"
   url = "/game/"
   weight = -50
 

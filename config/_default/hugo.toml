@@ -1,4 +1,4 @@
-baseURL = "https://zqpei.github.io/"
+baseURL = "https://zqlab.top/blog/"
 languageCode = "en"
 defaultContentLanguage = "en"
 title = "Ziqiang Pei"
@@ -9,7 +9,7 @@ hasCJKLanguage = true
   pagerSize = 10
 
 [permalinks]
-  blog = "/blog/:slug/"
+  blog = "/:slug/"
   page = "/:slug/"
 
 [outputs]

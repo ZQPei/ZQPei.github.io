@@ -1,6 +1,6 @@
 mainSections = ["blog"]
 rssFullContent = true
-favicon = "/images/favicon.png"
+favicon = "/blog/images/favicon.png"
 
 [footer]
   since = 2020

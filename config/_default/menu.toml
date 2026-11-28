@@ -1,7 +1,7 @@
 [[main]]
   identifier = "game"
   name = "Games"
-  url = "/game/"
+  url = "https://zqlab.top/game/"
   weight = -50
 
   [main.params]

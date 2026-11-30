@@ -60,6 +60,7 @@ jobs:
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <meta http-equiv="refresh" content="0; url=/game/">
             <title>桌游小馆 · Board &amp; Brew</title>
+            <link rel="icon" type="image/svg+xml" href="/game/assets/logo.svg">
             <style>
               :root { color-scheme: light dark; font-family: "PingFang SC", system-ui, sans-serif; }
               body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: light-dark(#f3f4ef, #181c19); color: light-dark(#202923, #f2f4ec); }

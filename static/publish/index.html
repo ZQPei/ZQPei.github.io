@@ -4,12 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="写博客">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181d24" media="(prefers-color-scheme: dark)">
   <title>快速发布 · Blog Publisher</title>
-  <link rel="icon" type="image/png" href="../images/favicon.png">
-  <link rel="apple-touch-icon" href="../images/favicon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <style>
     :root {
       color-scheme: light dark;
@@ -617,6 +621,7 @@
         <a href="../" title="返回博客首页">✍️ 写博客</a>
       </div>
       <div class="top-actions">
+        <button type="button" class="auth-pill" id="shortcutHelpBtn" title="配置 iPhone 快捷指令">⚡ 快捷指令</button>
         <button type="button" class="auth-pill" id="authBtn">
           <span class="auth-dot" id="authDot"></span>
           <span id="authLabel">未配置 Token</span>
@@ -741,6 +746,30 @@
   <div class="bottom-bar" id="bottomBar">
     <div class="bottom-bar-inner">
       <button type="button" class="btn btn-primary" id="publishBtn">🚀 发布文章</button>
+    </div>
+  </div>
+
+  <!-- SHORTCUT MODAL -->
+  <div class="modal-backdrop" id="shortcutModal" role="dialog" aria-modal="true" aria-labelledby="shortcutModalTitle">
+    <div class="modal">
+      <h2 id="shortcutModalTitle">⚡ iPhone 快捷指令 &amp; 主屏幕</h2>
+      <p class="help">
+        <strong>1. 添加到主屏幕（像原生 App 一样使用）：</strong><br>
+        在 Safari 点底部分享按钮 → <strong>添加到主屏幕</strong>，桌面会出现独立图标并全屏打开。<br><br>
+        <strong>2. 配置「分享到博客」快捷指令（3 步）：</strong><br>
+        打开 iPhone「快捷指令」App → 新建快捷指令 → 勾选「在共享表单中显示（接收：文本）」→ 添加 2 个操作：<br>
+        ① <strong>URL 编码</strong>：编码 <code>快捷指令输入</code><br>
+        ② <strong>打开 URL</strong>：填入下方地址，并在末尾接上 <code>URL 编码后的文本</code>
+      </p>
+      <div class="field">
+        <label class="field-label">快捷指令 URL 前缀（支持 #text=、#title=、#body=）</label>
+        <input type="text" id="shortcutUrlPrefix" readonly style="font-family:var(--font-mono);font-size:13px;">
+      </div>
+      <div id="shortcutCopyMsg" class="muted" style="min-height:18px;margin-top:4px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="closeShortcutModalBtn">关闭</button>
+        <button type="button" class="btn btn-primary btn-sm" id="copyShortcutUrlBtn">复制 URL 前缀</button>
+      </div>
     </div>
   </div>
 
@@ -1687,10 +1716,94 @@
 
       refreshPostsBtn.addEventListener("click", loadExistingPosts);
 
+      // Shortcut guide modal
+      const shortcutHelpBtn = $("shortcutHelpBtn");
+      const shortcutModal = $("shortcutModal");
+      const shortcutUrlPrefix = $("shortcutUrlPrefix");
+      const shortcutCopyMsg = $("shortcutCopyMsg");
+      const copyShortcutUrlBtn = $("copyShortcutUrlBtn");
+      const closeShortcutModalBtn = $("closeShortcutModalBtn");
+
+      function getPublishPageUrl() {
+        return window.location.origin + window.location.pathname.replace(/index\.html$/, "");
+      }
+
+      shortcutHelpBtn.addEventListener("click", () => {
+        shortcutUrlPrefix.value = `${getPublishPageUrl()}#text=`;
+        shortcutCopyMsg.textContent = "";
+        shortcutModal.classList.add("open");
+      });
+      closeShortcutModalBtn.addEventListener("click", () => shortcutModal.classList.remove("open"));
+      shortcutModal.addEventListener("click", (e) => {
+        if (e.target === shortcutModal) shortcutModal.classList.remove("open");
+      });
+      copyShortcutUrlBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(shortcutUrlPrefix.value);
+          shortcutCopyMsg.style.color = "var(--success)";
+          shortcutCopyMsg.textContent = "✅ 已复制！去 iPhone「快捷指令」的「打开 URL」里粘贴即可。";
+        } catch {
+          shortcutUrlPrefix.select();
+          shortcutCopyMsg.style.color = "var(--text-secondary)";
+          shortcutCopyMsg.textContent = "请长按上方输入框手动复制。";
+        }
+      });
+
+      // Consume incoming iOS Shortcut payload via #hash or ?query
+      function consumeIncomingUrlParams() {
+        const hashRaw = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : "";
+        const searchRaw = window.location.search.startsWith("?") ? window.location.search.slice(1) : "";
+        if (!hashRaw && !searchRaw) return false;
+
+        const params = new URLSearchParams(hashRaw || searchRaw);
+        const text = params.get("text");
+        const title = params.get("title");
+        const body = params.get("body");
+        const categories = params.get("categories") || params.get("cat");
+        const tags = params.get("tags");
+        const slug = params.get("slug");
+        const draft = params.get("draft");
+
+        if (!text && !title && !body) return false;
+
+        resetEditor(false);
+        switchTab("write");
+
+        if (text) {
+          applySmartPaste(text);
+        }
+        if (title) titleInput.value = title;
+        if (body) bodyInput.value = body;
+        if (categories) categoriesInput.value = categories;
+        if (tags) tagsInput.value = tags;
+        if (slug) slugInput.value = slug;
+        if (draft === "1" || draft === "true") draftInput.checked = true;
+
+        updateMetaIndicators();
+        saveDraftLocally();
+
+        try {
+          history.replaceState(null, "", window.location.pathname);
+        } catch {}
+
+        showBanner("success", "⚡ 已从快捷指令载入内容，确认标题后点击底部「发布文章」即可！");
+        return true;
+      }
+
+      window.addEventListener("hashchange", consumeIncomingUrlParams);
+
+      // Register Service Worker for PWA standalone caching
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+        });
+      }
+
       // Init
       dateInput.value = todayLocalISO();
       loadDraftLocally();
       updateAuthUI();
+      consumeIncomingUrlParams();
       updateMetaIndicators();
     })();
   </script>

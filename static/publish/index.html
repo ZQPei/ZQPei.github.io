@@ -1,0 +1,1698 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="写博客">
+  <title>快速发布 · Blog Publisher</title>
+  <link rel="icon" type="image/png" href="../images/favicon.png">
+  <link rel="apple-touch-icon" href="../images/favicon.png">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f0f2f5;
+      --border: #e2e6ec;
+      --text: #182026;
+      --text-secondary: #5c6b7a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1216;
+        --surface: #181d24;
+        --surface-subtle: #222933;
+        --border: #2c3542;
+        --text: #eef2f6;
+        --text-secondary: #98a6b8;
+        --accent: #3b82f6;
+        --accent-hover: #60a5fa;
+        --accent-soft: rgba(59, 130, 246, 0.18);
+        --success: #22c55e;
+        --success-soft: rgba(34, 197, 94, 0.16);
+        --warning: #f59e0b;
+        --warning-soft: rgba(245, 158, 11, 0.16);
+        --danger: #ef4444;
+        --danger-soft: rgba(239, 68, 68, 0.16);
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100%;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    }
+
+    .topbar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand a {
+      color: inherit;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .auth-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .auth-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+      flex-shrink: 0;
+    }
+
+    .auth-dot.ok { background: var(--success); }
+
+    /* Container */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px 16px calc(92px + env(safe-area-inset-bottom));
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    /* Quick Paste Banner */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 10px 14px;
+      min-height: 44px;
+      transition: transform 0.08s, background 0.15s, opacity 0.15s;
+      user-select: none;
+    }
+
+    .btn:active { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-paste {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+
+    .btn-secondary {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    /* Form Controls */
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+
+    label.field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font: inherit;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom */
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    #titleInput {
+      font-weight: 600;
+      font-size: 17px;
+    }
+
+    /* Editor Toolbar */
+    .editor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .mode-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .mode-switch button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .editor-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #bodyInput {
+      min-height: 290px;
+      resize: vertical;
+      font-family: var(--font-sans);
+      line-height: 1.65;
+    }
+
+    .preview-box {
+      min-height: 290px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      line-height: 1.75;
+      overflow-wrap: break-word;
+    }
+
+    .preview-box h1, .preview-box h2, .preview-box h3 { margin: 1em 0 0.5em; line-height: 1.3; }
+    .preview-box p { margin: 0.7em 0; }
+    .preview-box code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: var(--surface-subtle);
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+    .preview-box pre {
+      background: var(--surface-subtle);
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .preview-box pre code { background: transparent; padding: 0; }
+    .preview-box blockquote {
+      margin: 0.8em 0;
+      padding: 4px 12px;
+      border-left: 3px solid var(--accent);
+      color: var(--text-secondary);
+    }
+    .preview-box img { max-width: 100%; border-radius: 8px; display: block; margin: 8px 0; }
+
+    /* Chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .chip.selected {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+
+    /* Image attachments */
+    .image-list {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 0;
+      margin-top: 8px;
+    }
+
+    .image-item {
+      position: relative;
+      flex: 0 0 auto;
+      width: 78px;
+      text-align: center;
+    }
+
+    .image-item img {
+      width: 78px;
+      height: 78px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    .image-item span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 3px;
+    }
+
+    .image-remove {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--danger);
+      color: #fff;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Collapsible metadata */
+    details.meta-details summary {
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 0;
+    }
+    details.meta-details summary::-webkit-details-marker { display: none; }
+    details.meta-details[open] summary { margin-bottom: 12px; color: var(--text); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+
+    .switch-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+    }
+
+    /* Status / Alert banner */
+    .banner {
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .banner.show { display: block; }
+    .banner.info { background: var(--accent-soft); color: var(--accent); }
+    .banner.success { background: var(--success-soft); color: var(--success); }
+    .banner.warning { background: var(--warning-soft); color: var(--warning); }
+    .banner.error { background: var(--danger-soft); color: var(--danger); }
+    .banner a { color: inherit; font-weight: 700; text-decoration: underline; }
+
+    /* Existing posts list */
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .post-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .post-row-title {
+      font-weight: 600;
+      font-size: 15px;
+      word-break: break-word;
+    }
+
+    .post-row-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      margin-top: 2px;
+    }
+
+    /* Sticky bottom bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-bar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bottom-bar-inner .btn-primary {
+      flex: 1;
+      font-size: 16px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .modal p.help {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .muted { color: var(--text-secondary); font-size: 12px; }
+    .hidden { display: none !important; }
+    .editing-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--warning-soft);
+      color: var(--warning);
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a href="../" title="返回博客首页">✍️ 写博客</a>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="auth-pill" id="authBtn">
+          <span class="auth-dot" id="authDot"></span>
+          <span id="authLabel">未配置 Token</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="write">新建 / 编辑</button>
+      <button type="button" class="tab-btn" data-tab="posts">已有文章</button>
+    </div>
+
+    <div id="statusBanner" class="banner" role="status"></div>
+
+    <!-- WRITE VIEW -->
+    <section id="writeView">
+      <div id="editingBadge" class="editing-badge hidden">
+        <span>正在编辑已有文章：<strong id="editingSlugText"></strong></span>
+        <button type="button" id="cancelEditBtn" style="border:0;background:transparent;color:inherit;font-weight:700;cursor:pointer;padding:0 2px;">✕ 新建</button>
+      </div>
+
+      <div class="quick-actions">
+        <button type="button" class="btn btn-paste" id="pasteBtn">📋 一键粘贴剪贴板内容</button>
+        <button type="button" class="btn btn-secondary" id="clearBtn" title="清空当前草稿">清空</button>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <label class="field-label" for="titleInput">
+            <span>文章标题</span>
+            <span class="muted" id="wordCount">0 字</span>
+          </label>
+          <input type="text" id="titleInput" placeholder="输入标题（粘贴含 # 标题 时会自动提取）" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <div class="editor-head">
+            <div class="mode-switch">
+              <button type="button" class="active" data-mode="edit">编辑</button>
+              <button type="button" data-mode="preview">预览</button>
+            </div>
+            <div class="editor-tools">
+              <button type="button" class="btn btn-secondary btn-sm" id="addImageBtn">🖼️ 插图</button>
+              <input type="file" id="imageFileInput" accept="image/*" multiple class="hidden">
+            </div>
+          </div>
+          <textarea id="bodyInput" placeholder="直接粘贴 Markdown 或纯文本内容…&#10;&#10;小技巧：&#10;• 粘贴完整 Markdown（带 --- front matter）会自动解析标题和标签&#10;• 粘贴以 # 开头的内容会自动把第一行提取为标题&#10;• 手机端可直接点击「插图」上传相册图片"></textarea>
+          <div id="previewBox" class="preview-box hidden"></div>
+          <div id="imageList" class="image-list hidden"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <label class="field-label">分类（点选或手动输入）</label>
+          <div class="chips" id="categoryChips">
+            <button type="button" class="chip" data-cat="AI Infra">AI Infra</button>
+            <button type="button" class="chip" data-cat="CUDA">CUDA</button>
+            <button type="button" class="chip" data-cat="System">System</button>
+            <button type="button" class="chip" data-cat="随笔">随笔</button>
+            <button type="button" class="chip" data-cat="General">General</button>
+          </div>
+          <input type="text" id="categoriesInput" placeholder="多个分类用逗号分隔，例如：AI Infra, System">
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="tagsInput">标签</label>
+          <input type="text" id="tagsInput" placeholder="多个标签用逗号分隔，例如：LLM, Note">
+        </div>
+      </div>
+
+      <div class="card">
+        <details class="meta-details" id="advancedDetails">
+          <summary>
+            <span>更多设置（URL 路径 / 日期 / 摘要 / 草稿）</span>
+            <span class="muted" id="slugPreviewLabel"></span>
+          </summary>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="slugInput">URL Slug（目录名）</label>
+              <input type="text" id="slugInput" placeholder="留空自动生成，例如 my-new-post" autocomplete="off">
+            </div>
+            <div class="field">
+              <label class="field-label" for="dateInput">发布日期</label>
+              <input type="date" id="dateInput">
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:10px;">
+            <label class="field-label" for="descInput">摘要（可选，留空自动从正文截取）</label>
+            <input type="text" id="descInput" placeholder="一句话介绍文章内容">
+          </div>
+
+          <div class="switch-row">
+            <div>
+              <div style="font-weight:600;font-size:14px;">仅保存为草稿（draft: true）</div>
+              <div class="muted">勾选后不会出现在线上博客列表</div>
+            </div>
+            <input type="checkbox" id="draftInput">
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- POSTS VIEW -->
+    <section id="postsView" class="hidden">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <strong>博客文章列表</strong>
+          <button type="button" class="btn btn-secondary btn-sm" id="refreshPostsBtn">刷新</button>
+        </div>
+        <div id="postsList" class="post-list">
+          <div class="muted">点击刷新加载仓库中的文章…</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="bottom-bar" id="bottomBar">
+    <div class="bottom-bar-inner">
+      <button type="button" class="btn btn-primary" id="publishBtn">🚀 发布文章</button>
+    </div>
+  </div>
+
+  <!-- TOKEN MODAL -->
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal">
+      <h2 id="authModalTitle">配置 GitHub Token</h2>
+      <p class="help">
+        Token 仅保存在<strong>当前设备的浏览器本地</strong>，发布时直接请求 GitHub 官方 API，不会经过任何第三方服务器。<br><br>
+        建议生成 <strong>Fine-grained Personal Access Token</strong>：<br>
+        1. Repository access 仅选 <code>ZQPei/ZQPei.github.io</code><br>
+        2. Permissions 仅开启 <code>Contents: Read and write</code>
+      </p>
+      <div class="field">
+        <label class="field-label" for="tokenInput">GitHub Personal Access Token</label>
+        <input type="password" id="tokenInput" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+      </div>
+      <div id="authModalMsg" class="muted" style="min-height:18px;margin-top:6px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger btn-sm hidden" id="logoutBtn">清除本地 Token</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeModalBtn">取消</button>
+        <button type="button" class="btn btn-primary btn-sm" id="saveTokenBtn">验证并保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const REPO_OWNER = "ZQPei";
+      const REPO_NAME = "ZQPei.github.io";
+      const BRANCH = "master";
+      const CONTENT_PREFIX = "content/blog";
+      const API_BASE = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`;
+      const STORAGE_TOKEN = "zqpei_blog_publisher_token_v1";
+      const STORAGE_DRAFT = "zqpei_blog_publisher_draft_v1";
+
+      // DOM elements
+      const $ = (id) => document.getElementById(id);
+      const authBtn = $("authBtn");
+      const authDot = $("authDot");
+      const authLabel = $("authLabel");
+      const authModal = $("authModal");
+      const tokenInput = $("tokenInput");
+      const authModalMsg = $("authModalMsg");
+      const saveTokenBtn = $("saveTokenBtn");
+      const closeModalBtn = $("closeModalBtn");
+      const logoutBtn = $("logoutBtn");
+
+      const statusBanner = $("statusBanner");
+      const writeView = $("writeView");
+      const postsView = $("postsView");
+      const bottomBar = $("bottomBar");
+
+      const editingBadge = $("editingBadge");
+      const editingSlugText = $("editingSlugText");
+      const cancelEditBtn = $("cancelEditBtn");
+
+      const pasteBtn = $("pasteBtn");
+      const clearBtn = $("clearBtn");
+      const titleInput = $("titleInput");
+      const bodyInput = $("bodyInput");
+      const previewBox = $("previewBox");
+      const wordCount = $("wordCount");
+      const addImageBtn = $("addImageBtn");
+      const imageFileInput = $("imageFileInput");
+      const imageList = $("imageList");
+
+      const categoryChips = $("categoryChips");
+      const categoriesInput = $("categoriesInput");
+      const tagsInput = $("tagsInput");
+      const slugInput = $("slugInput");
+      const slugPreviewLabel = $("slugPreviewLabel");
+      const dateInput = $("dateInput");
+      const descInput = $("descInput");
+      const draftInput = $("draftInput");
+      const publishBtn = $("publishBtn");
+
+      const refreshPostsBtn = $("refreshPostsBtn");
+      const postsList = $("postsList");
+
+      // State
+      let token = localStorage.getItem(STORAGE_TOKEN) || "";
+      let editingSlug = null;
+      let queuedImages = []; // { name, base64, previewUrl }
+      let deployPollTimer = null;
+
+      // Utilities
+      function todayLocalISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function blogRootUrl() {
+        const path = window.location.pathname.replace(/\/publish(\/index\.html)?\/?$/, "/");
+        return window.location.origin + (path.endsWith("/") ? path : path + "/");
+      }
+
+      function showBanner(type, html) {
+        statusBanner.className = `banner show ${type}`;
+        statusBanner.innerHTML = html;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function hideBanner() {
+        statusBanner.className = "banner";
+        statusBanner.innerHTML = "";
+      }
+
+      function slugifyTitle(title, dateStr) {
+        const raw = (title || "").trim();
+        const hasCJK = /[\u4e00-\u9fff]/.test(raw);
+        const ascii = raw
+          .toLowerCase()
+          .replace(/[^\x00-\x7f]/g, " ")
+          .replace(/[^a-z0-9\s-]/g, " ")
+          .replace(/\s+/g, "-")
+          .replace(/-+/g, "-")
+          .replace(/^-|-$/g, "");
+        const datePart = dateStr || todayLocalISO();
+        if (!hasCJK && ascii.length >= 3) {
+          return ascii.slice(0, 60);
+        }
+        if (hasCJK && ascii.length >= 3) {
+          return `${datePart}-${ascii.slice(0, 40)}`;
+        }
+        const now = new Date();
+        const hm = String(now.getHours()).padStart(2, "0") + String(now.getMinutes()).padStart(2, "0");
+        return `post-${datePart.replace(/-/g, "")}-${hm}`;
+      }
+
+      function cleanSlug(raw) {
+        return (raw || "")
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9-]+/g, "-")
+          .replace(/-+/g, "-")
+          .replace(/^-|-$/g, "");
+      }
+
+      function getEffectiveSlug() {
+        if (editingSlug) return editingSlug;
+        const manual = cleanSlug(slugInput.value);
+        if (manual) return manual;
+        return slugifyTitle(titleInput.value, dateInput.value);
+      }
+
+      function updateMetaIndicators() {
+        const len = bodyInput.value.replace(/\s/g, "").length;
+        wordCount.textContent = `${len} 字`;
+        const slug = getEffectiveSlug();
+        slugPreviewLabel.textContent = `/blog/${slug}/`;
+        syncCategoryChips();
+      }
+
+      function parseList(str) {
+        return (str || "")
+          .split(/[,，\n]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+
+      function syncCategoryChips() {
+        const selected = new Set(parseList(categoriesInput.value).map((s) => s.toLowerCase()));
+        categoryChips.querySelectorAll(".chip").forEach((chip) => {
+          chip.classList.toggle("selected", selected.has(chip.dataset.cat.toLowerCase()));
+        });
+      }
+
+      function decodeBase64Utf8(b64) {
+        const bin = atob(b64.replace(/\n/g, ""));
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        return new TextDecoder("utf-8").decode(bytes);
+      }
+
+      function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      // Lightweight local Markdown preview (no external CDN needed)
+      function renderSimpleMarkdown(md) {
+        const imageMap = new Map(queuedImages.map((img) => [img.name, img.previewUrl]));
+        let text = md.replace(/\r\n/g, "\n");
+        const codeBlocks = [];
+        text = text.replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+          const idx = codeBlocks.length;
+          codeBlocks.push(`<pre><code>${escapeHtml(code)}</code></pre>`);
+          return `\u0000CODEBLOCK${idx}\u0000`;
+        });
+
+        const lines = text.split("\n");
+        const out = [];
+        let inUl = false;
+
+        const inline = (s) => {
+          let r = escapeHtml(s);
+          r = r.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) => {
+            const cleanSrc = src.trim();
+            const resolved = imageMap.get(cleanSrc) || cleanSrc;
+            return `<img src="${resolved}" alt="${alt}">`;
+          });
+          r = r.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+            const safeHref = /^(https?:\/\/|\/|#)/i.test(href.trim()) ? href.trim() : "#";
+            return `<a href="${safeHref}" target="_blank" rel="noopener">${label}</a>`;
+          });
+          r = r.replace(/`([^`]+)`/g, "<code>$1</code>");
+          r = r.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+          r = r.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+          return r;
+        };
+
+        for (const line of lines) {
+          if (/^\u0000CODEBLOCK\d+\u0000$/.test(line.trim())) {
+            if (inUl) { out.push("</ul>"); inUl = false; }
+            out.push(line.trim());
+            continue;
+          }
+          const h = line.match(/^(#{1,4})\s+(.*)$/);
+          if (h) {
+            if (inUl) { out.push("</ul>"); inUl = false; }
+            const lvl = h[1].length;
+            out.push(`<h${lvl}>${inline(h[2])}</h${lvl}>`);
+            continue;
+          }
+          const li = line.match(/^\s*[-*+]\s+(.*)$/);
+          if (li) {
+            if (!inUl) { out.push("<ul>"); inUl = true; }
+            out.push(`<li>${inline(li[1])}</li>`);
+            continue;
+          }
+          if (inUl && line.trim() === "") {
+            out.push("</ul>");
+            inUl = false;
+            continue;
+          }
+          const bq = line.match(/^>\s?(.*)$/);
+          if (bq) {
+            out.push(`<blockquote>${inline(bq[1])}</blockquote>`);
+            continue;
+          }
+          if (line.trim() === "") {
+            continue;
+          }
+          out.push(`<p>${inline(line)}</p>`);
+        }
+        if (inUl) out.push("</ul>");
+
+        return out.join("\n").replace(/\u0000CODEBLOCK(\d+)\u0000/g, (_, idx) => codeBlocks[Number(idx)]);
+      }
+
+      // Parse pasted or existing Markdown (supports YAML front matter or leading # H1)
+      function parseMarkdownContent(raw) {
+        const text = (raw || "").replace(/\r\n/g, "\n").trim();
+        const result = { title: "", slug: "", date: "", description: "", categories: [], tags: [], draft: false, body: text };
+
+        const fmMatch = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+        if (fmMatch) {
+          const fm = fmMatch[1];
+          result.body = fmMatch[2].trim();
+          let currentListKey = null;
+
+          for (const line of fm.split("\n")) {
+            const listItem = line.match(/^\s+-\s+(.*)$/);
+            if (listItem && currentListKey) {
+              const val = listItem[1].trim().replace(/^["']|["']$/g, "");
+              if (val) result[currentListKey].push(val);
+              continue;
+            }
+            const kv = line.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);
+            if (!kv) {
+              currentListKey = null;
+              continue;
+            }
+            const key = kv[1].toLowerCase();
+            let val = kv[2].trim();
+            if ((key === "categories" || key === "tags") && !val) {
+              currentListKey = key;
+              continue;
+            }
+            currentListKey = null;
+
+            if (key === "categories" || key === "tags") {
+              const arrMatch = val.match(/^\[(.*)\]$/);
+              if (arrMatch) {
+                result[key] = arrMatch[1].split(",").map((s) => s.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
+              } else if (val) {
+                result[key] = [val.replace(/^["']|["']$/g, "")];
+              }
+            } else if (key === "draft") {
+              result.draft = val.toLowerCase() === "true";
+            } else if (key === "title" || key === "slug" || key === "description" || key === "date") {
+              if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+                try { val = JSON.parse(val); } catch { val = val.slice(1, -1); }
+              }
+              if (key === "date") val = val.slice(0, 10);
+              result[key] = val;
+            }
+          }
+          return result;
+        }
+
+        // Check for leading H1 `# Title`
+        const lines = text.split("\n");
+        const firstH1 = lines[0]?.match(/^#\s+(.+)$/);
+        if (firstH1) {
+          result.title = firstH1[1].trim();
+          result.body = lines.slice(1).join("\n").replace(/^\n+/, "");
+        }
+        return result;
+      }
+
+      function buildFrontMatterMarkdown({ title, date, slug, description, categories, tags, draft, body }) {
+        const autoDesc = description || body
+          .replace(/```[\s\S]*?```/g, "")
+          .replace(/!\[[^\]]*\]\([^)]+\)/g, "")
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+          .replace(/[#>*`_~\-\n]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 110);
+
+        const lines = [
+          "---",
+          `title: ${JSON.stringify(title)}`,
+          `date: ${date}`,
+          `slug: ${JSON.stringify(slug)}`,
+        ];
+        if (autoDesc) {
+          lines.push(`description: ${JSON.stringify(autoDesc)}`);
+        }
+        if (draft) {
+          lines.push("draft: true");
+        }
+        if (categories.length) {
+          lines.push("categories:");
+          categories.forEach((c) => lines.push(`  - ${JSON.stringify(c)}`));
+        }
+        if (tags.length) {
+          lines.push("tags:");
+          tags.forEach((t) => lines.push(`  - ${JSON.stringify(t)}`));
+        }
+        lines.push("---", "", body.trim(), "");
+        return lines.join("\n");
+      }
+
+      // GitHub API helper
+      async function ghFetch(url, options = {}, customToken = token) {
+        const headers = {
+          "Accept": "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          ...(options.headers || {}),
+        };
+        if (customToken) {
+          headers["Authorization"] = `Bearer ${customToken}`;
+        }
+        const res = await fetch(url, { ...options, headers });
+        const text = await res.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch { data = { message: text }; }
+        return { ok: res.ok, status: res.status, data };
+      }
+
+      async function verifyToken(candidate) {
+        const t = (candidate || "").trim();
+        if (!t) return { ok: false, message: "请输入 Token" };
+        const repoRes = await ghFetch(API_BASE, {}, t);
+        if (repoRes.status === 401) {
+          return { ok: false, message: "Token 无效或已过期（401 Unauthorized）" };
+        }
+        if (!repoRes.ok) {
+          return { ok: false, message: `验证失败（${repoRes.status}）：${repoRes.data?.message || "未知错误"}` };
+        }
+        if (repoRes.data?.permissions && repoRes.data.permissions.push === false) {
+          return { ok: false, message: "Token 有效，但没有此仓库的写入权限，请确认已开启 Contents: Read and write" };
+        }
+        return { ok: true, message: "验证通过，已授权发布到 ZQPei/ZQPei.github.io" };
+      }
+
+      function updateAuthUI() {
+        if (token) {
+          authDot.classList.add("ok");
+          authLabel.textContent = "已授权";
+          logoutBtn.classList.remove("hidden");
+        } else {
+          authDot.classList.remove("ok");
+          authLabel.textContent = "配置 Token";
+          logoutBtn.classList.add("hidden");
+        }
+      }
+
+      function openAuthModal() {
+        tokenInput.value = token;
+        authModalMsg.textContent = "";
+        authModal.classList.add("open");
+        setTimeout(() => tokenInput.focus(), 50);
+      }
+
+      function closeAuthModal() {
+        authModal.classList.remove("open");
+      }
+
+      // Draft persistence
+      function saveDraftLocally() {
+        if (editingSlug) return;
+        const payload = {
+          title: titleInput.value,
+          body: bodyInput.value,
+          categories: categoriesInput.value,
+          tags: tagsInput.value,
+          slug: slugInput.value,
+          date: dateInput.value,
+          desc: descInput.value,
+          draft: draftInput.checked,
+        };
+        try { localStorage.setItem(STORAGE_DRAFT, JSON.stringify(payload)); } catch {}
+      }
+
+      function loadDraftLocally() {
+        try {
+          const raw = localStorage.getItem(STORAGE_DRAFT);
+          if (!raw) return;
+          const d = JSON.parse(raw);
+          titleInput.value = d.title || "";
+          bodyInput.value = d.body || "";
+          categoriesInput.value = d.categories || "";
+          tagsInput.value = d.tags || "";
+          slugInput.value = d.slug || "";
+          dateInput.value = d.date || todayLocalISO();
+          descInput.value = d.desc || "";
+          draftInput.checked = Boolean(d.draft);
+        } catch {}
+      }
+
+      function resetEditor(clearStorage = true) {
+        editingSlug = null;
+        editingBadge.classList.add("hidden");
+        titleInput.value = "";
+        bodyInput.value = "";
+        categoriesInput.value = "";
+        tagsInput.value = "";
+        slugInput.value = "";
+        slugInput.disabled = false;
+        dateInput.value = todayLocalISO();
+        descInput.value = "";
+        draftInput.checked = false;
+        queuedImages.forEach((img) => URL.revokeObjectURL(img.previewUrl));
+        queuedImages = [];
+        renderImageQueue();
+        publishBtn.textContent = "🚀 发布文章";
+        if (clearStorage) localStorage.removeItem(STORAGE_DRAFT);
+        updateMetaIndicators();
+      }
+
+      // Images handling
+      function renderImageQueue() {
+        if (!queuedImages.length) {
+          imageList.classList.add("hidden");
+          imageList.innerHTML = "";
+          return;
+        }
+        imageList.classList.remove("hidden");
+        imageList.innerHTML = "";
+        queuedImages.forEach((img, idx) => {
+          const el = document.createElement("div");
+          el.className = "image-item";
+          el.innerHTML = `
+            <img src="${img.previewUrl}" alt="${escapeHtml(img.name)}">
+            <span title="${escapeHtml(img.name)}">${escapeHtml(img.name)}</span>
+            <button type="button" class="image-remove" title="移除">×</button>
+          `;
+          el.querySelector(".image-remove").addEventListener("click", () => {
+            URL.revokeObjectURL(img.previewUrl);
+            queuedImages.splice(idx, 1);
+            renderImageQueue();
+          });
+          imageList.appendChild(el);
+        });
+      }
+
+      function insertAtCursor(textarea, text) {
+        const start = textarea.selectionStart ?? textarea.value.length;
+        const end = textarea.selectionEnd ?? textarea.value.length;
+        const before = textarea.value.slice(0, start);
+        const after = textarea.value.slice(end);
+        textarea.value = before + text + after;
+        const pos = start + text.length;
+        textarea.setSelectionRange(pos, pos);
+        textarea.focus();
+        updateMetaIndicators();
+        saveDraftLocally();
+      }
+
+      async function handleImageFiles(files) {
+        for (const file of Array.from(files || [])) {
+          if (!file.type.startsWith("image/")) continue;
+          const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
+          const safeName = `img-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}.${ext}`;
+          const base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          const previewUrl = URL.createObjectURL(file);
+          queuedImages.push({ name: safeName, base64, previewUrl });
+          insertAtCursor(bodyInput, `\n![](${safeName})\n`);
+        }
+        renderImageQueue();
+      }
+
+      // Atomic commit via GitHub Git Data API (supports markdown + multiple images in 1 commit)
+      async function publishAtomicCommit({ slug, markdown, images, isUpdate, title }) {
+        // 1. Get latest ref SHA
+        const refRes = await ghFetch(`${API_BASE}/git/ref/heads/${BRANCH}`);
+        if (!refRes.ok) throw new Error(`读取分支失败（${refRes.status}）：${refRes.data?.message || ""}`);
+        const latestCommitSha = refRes.data.object.sha;
+
+        // 2. Get base tree SHA
+        const commitRes = await ghFetch(`${API_BASE}/git/commits/${latestCommitSha}`);
+        if (!commitRes.ok) throw new Error(`读取最新提交失败：${commitRes.data?.message || ""}`);
+        const baseTreeSha = commitRes.data.tree.sha;
+
+        // 3. Create blobs for markdown and images
+        const treeEntries = [];
+
+        const mdBlobRes = await ghFetch(`${API_BASE}/git/blobs`, {
+          method: "POST",
+          body: JSON.stringify({ content: markdown, encoding: "utf-8" }),
+        });
+        if (!mdBlobRes.ok) throw new Error(`上传文章失败（${mdBlobRes.status}）：${mdBlobRes.data?.message || ""}`);
+        treeEntries.push({
+          path: `${CONTENT_PREFIX}/${slug}/index.md`,
+          mode: "100644",
+          type: "blob",
+          sha: mdBlobRes.data.sha,
+        });
+
+        for (const img of images) {
+          const imgBlobRes = await ghFetch(`${API_BASE}/git/blobs`, {
+            method: "POST",
+            body: JSON.stringify({ content: img.base64, encoding: "base64" }),
+          });
+          if (!imgBlobRes.ok) throw new Error(`上传图片 ${img.name} 失败：${imgBlobRes.data?.message || ""}`);
+          treeEntries.push({
+            path: `${CONTENT_PREFIX}/${slug}/${img.name}`,
+            mode: "100644",
+            type: "blob",
+            sha: imgBlobRes.data.sha,
+          });
+        }
+
+        // 4. Create new tree
+        const treeRes = await ghFetch(`${API_BASE}/git/trees`, {
+          method: "POST",
+          body: JSON.stringify({ base_tree: baseTreeSha, tree: treeEntries }),
+        });
+        if (!treeRes.ok) throw new Error(`创建目录树失败：${treeRes.data?.message || ""}`);
+
+        // 5. Create commit
+        const actionVerb = isUpdate ? "Update" : "Publish";
+        const newCommitRes = await ghFetch(`${API_BASE}/git/commits`, {
+          method: "POST",
+          body: JSON.stringify({
+            message: `${actionVerb} blog post: ${title}`,
+            tree: treeRes.data.sha,
+            parents: [latestCommitSha],
+          }),
+        });
+        if (!newCommitRes.ok) throw new Error(`创建 Commit 失败：${newCommitRes.data?.message || ""}`);
+
+        // 6. Update branch ref
+        const updateRefRes = await ghFetch(`${API_BASE}/git/refs/heads/${BRANCH}`, {
+          method: "PATCH",
+          body: JSON.stringify({ sha: newCommitRes.data.sha }),
+        });
+        if (!updateRefRes.ok) throw new Error(`推送到 ${BRANCH} 失败：${updateRefRes.data?.message || ""}`);
+
+        return { commitSha: newCommitRes.data.sha };
+      }
+
+      // Poll GitHub Actions status after publishing
+      function startDeployPolling(commitSha, postUrl, isDraft) {
+        if (deployPollTimer) clearInterval(deployPollTimer);
+        let attempts = 0;
+        const maxAttempts = 24; // ~2 minutes
+
+        const renderMsg = (stateText, type = "info") => {
+          const commitUrl = `https://github.com/${REPO_OWNER}/${REPO_NAME}/commit/${commitSha}`;
+          const linkHtml = isDraft
+            ? `（草稿不会公开显示）`
+            : ` · <a href="${postUrl}" target="_blank" rel="noopener">打开文章 ↗</a>`;
+          showBanner(type, `${stateText}<br><span style="font-size:12px;opacity:0.9;"><a href="${commitUrl}" target="_blank" rel="noopener">查看 Commit</a>${linkHtml}</span>`);
+        };
+
+        renderMsg("✅ 已提交到 GitHub！正在等待自动构建部署…", "info");
+
+        deployPollTimer = setInterval(async () => {
+          attempts++;
+          if (attempts > maxAttempts) {
+            clearInterval(deployPollTimer);
+            renderMsg("✅ 已提交到 GitHub！构建可能仍在进行中，稍后刷新博客即可看到。", "success");
+            return;
+          }
+          try {
+            const res = await ghFetch(`${API_BASE}/actions/runs?head_sha=${commitSha}&per_page=1`);
+            if (!res.ok) {
+              clearInterval(deployPollTimer);
+              renderMsg("✅ 已提交到 GitHub！约 1–2 分钟后自动上线。", "success");
+              return;
+            }
+            const run = res.data?.workflow_runs?.[0];
+            if (!run) return;
+            if (run.status === "completed") {
+              clearInterval(deployPollTimer);
+              if (run.conclusion === "success") {
+                renderMsg("🎉 发布成功，线上博客已更新！", "success");
+              } else {
+                renderMsg(`⚠️ 已提交，但 GitHub Actions 构建状态为 ${run.conclusion}，请查看 Actions 日志。`, "warning");
+              }
+            } else {
+              const statusMap = { queued: "排队中…", in_progress: "Hugo 正在构建部署中…" };
+              renderMsg(`⏳ ${statusMap[run.status] || "部署中…"}`, "info");
+            }
+          } catch {
+            clearInterval(deployPollTimer);
+          }
+        }, 5000);
+      }
+
+      // Load existing posts list
+      async function loadExistingPosts() {
+        postsList.innerHTML = `<div class="muted">加载中…</div>`;
+        const res = await ghFetch(`${API_BASE}/contents/${CONTENT_PREFIX}?ref=${BRANCH}`);
+        if (!res.ok || !Array.isArray(res.data)) {
+          postsList.innerHTML = `<div class="muted">加载失败（${res.status}）：${escapeHtml(res.data?.message || "请检查网络或 Token")}</div>`;
+          return;
+        }
+        const dirs = res.data.filter((item) => item.type === "dir").reverse();
+        if (!dirs.length) {
+          postsList.innerHTML = `<div class="muted">暂无文章</div>`;
+          return;
+        }
+        postsList.innerHTML = "";
+        for (const dir of dirs) {
+          const row = document.createElement("div");
+          row.className = "post-row";
+          row.innerHTML = `
+            <div>
+              <div class="post-row-title">${escapeHtml(dir.name)}</div>
+              <div class="post-row-meta">/blog/${escapeHtml(dir.name)}/</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <a class="btn btn-secondary btn-sm" href="${blogRootUrl()}${encodeURIComponent(dir.name)}/" target="_blank" rel="noopener" style="text-decoration:none;">查看</a>
+              <button type="button" class="btn btn-paste btn-sm">编辑</button>
+            </div>
+          `;
+          row.querySelector("button").addEventListener("click", () => loadPostForEdit(dir.name));
+          postsList.appendChild(row);
+        }
+      }
+
+      async function loadPostForEdit(slug) {
+        showBanner("info", `正在加载文章 ${escapeHtml(slug)}…`);
+        const res = await ghFetch(`${API_BASE}/contents/${CONTENT_PREFIX}/${encodeURIComponent(slug)}/index.md?ref=${BRANCH}`);
+        if (!res.ok || !res.data?.content) {
+          showBanner("error", `无法读取 ${escapeHtml(slug)}/index.md（${res.status}）`);
+          return;
+        }
+        const rawMd = decodeBase64Utf8(res.data.content);
+        const parsed = parseMarkdownContent(rawMd);
+
+        editingSlug = slug;
+        editingSlugText.textContent = slug;
+        editingBadge.classList.remove("hidden");
+
+        titleInput.value = parsed.title || slug;
+        bodyInput.value = parsed.body;
+        categoriesInput.value = parsed.categories.join(", ");
+        tagsInput.value = parsed.tags.join(", ");
+        slugInput.value = parsed.slug || slug;
+        slugInput.disabled = true;
+        dateInput.value = parsed.date || todayLocalISO();
+        descInput.value = parsed.description || "";
+        draftInput.checked = Boolean(parsed.draft);
+
+        queuedImages.forEach((img) => URL.revokeObjectURL(img.previewUrl));
+        queuedImages = [];
+        renderImageQueue();
+
+        publishBtn.textContent = "💾 保存并更新文章";
+        switchTab("write");
+        hideBanner();
+        updateMetaIndicators();
+      }
+
+      // Tabs & editor modes
+      function switchTab(tab) {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+        writeView.classList.toggle("hidden", tab !== "write");
+        postsView.classList.toggle("hidden", tab !== "posts");
+        bottomBar.classList.toggle("hidden", tab !== "write");
+        if (tab === "posts") loadExistingPosts();
+      }
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll(".mode-switch button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.dataset.mode;
+          document.querySelectorAll(".mode-switch button").forEach((b) => b.classList.toggle("active", b === btn));
+          if (mode === "preview") {
+            previewBox.innerHTML = renderSimpleMarkdown(bodyInput.value || "*（暂无内容）*");
+            bodyInput.classList.add("hidden");
+            previewBox.classList.remove("hidden");
+          } else {
+            previewBox.classList.add("hidden");
+            bodyInput.classList.remove("hidden");
+          }
+        });
+      });
+
+      // Category chips
+      categoryChips.addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        const cat = chip.dataset.cat;
+        const list = parseList(categoriesInput.value);
+        const idx = list.findIndex((c) => c.toLowerCase() === cat.toLowerCase());
+        if (idx >= 0) list.splice(idx, 1);
+        else list.push(cat);
+        categoriesInput.value = list.join(", ");
+        updateMetaIndicators();
+        saveDraftLocally();
+      });
+
+      // One-click clipboard paste
+      pasteBtn.addEventListener("click", async () => {
+        hideBanner();
+        try {
+          if (!navigator.clipboard?.readText) {
+            throw new Error("clipboard-unsupported");
+          }
+          const clipText = await navigator.clipboard.readText();
+          if (!clipText || !clipText.trim()) {
+            showBanner("warning", "剪贴板为空，请先复制文章内容。");
+            return;
+          }
+          applySmartPaste(clipText);
+        } catch {
+          showBanner("info", "当前浏览器限制了一键读取剪贴板，请直接长按下方正文输入框点击「粘贴」。");
+          bodyInput.focus();
+        }
+      });
+
+      function applySmartPaste(rawText) {
+        const parsed = parseMarkdownContent(rawText);
+        if (parsed.title && !titleInput.value.trim()) {
+          titleInput.value = parsed.title;
+        }
+        if (parsed.slug && !slugInput.value.trim() && !editingSlug) {
+          slugInput.value = parsed.slug;
+        }
+        if (parsed.date) {
+          dateInput.value = parsed.date;
+        }
+        if (parsed.description && !descInput.value.trim()) {
+          descInput.value = parsed.description;
+        }
+        if (parsed.categories.length && !categoriesInput.value.trim()) {
+          categoriesInput.value = parsed.categories.join(", ");
+        }
+        if (parsed.tags.length && !tagsInput.value.trim()) {
+          tagsInput.value = parsed.tags.join(", ");
+        }
+        if (parsed.draft) {
+          draftInput.checked = true;
+        }
+        bodyInput.value = parsed.body;
+        updateMetaIndicators();
+        saveDraftLocally();
+        showBanner("success", parsed.title ? `已粘贴并自动识别标题「${escapeHtml(parsed.title)}」，确认无误后点击底部发布即可！` : "已粘贴剪贴板内容，填好标题即可发布！");
+      }
+
+      // Also support pasting image or full frontmatter directly inside textarea
+      bodyInput.addEventListener("paste", (e) => {
+        const items = e.clipboardData?.items;
+        if (items) {
+          const imgFiles = [];
+          for (const item of items) {
+            if (item.type.startsWith("image/")) {
+              const f = item.getAsFile();
+              if (f) imgFiles.push(f);
+            }
+          }
+          if (imgFiles.length) {
+            e.preventDefault();
+            handleImageFiles(imgFiles);
+            return;
+          }
+        }
+        // If textarea is currently empty and user pastes markdown with frontmatter or # Title, smart-parse it!
+        if (!bodyInput.value.trim() && !titleInput.value.trim()) {
+          const text = e.clipboardData?.getData("text/plain");
+          if (text && (text.trim().startsWith("---\n") || text.trim().startsWith("# "))) {
+            e.preventDefault();
+            applySmartPaste(text);
+          }
+        }
+      });
+
+      addImageBtn.addEventListener("click", () => imageFileInput.click());
+      imageFileInput.addEventListener("change", () => {
+        handleImageFiles(imageFileInput.files);
+        imageFileInput.value = "";
+      });
+
+      clearBtn.addEventListener("click", () => {
+        if (!titleInput.value && !bodyInput.value && !queuedImages.length) return;
+        if (confirm("确定清空当前正在编辑的内容吗？")) {
+          resetEditor(true);
+          hideBanner();
+        }
+      });
+
+      cancelEditBtn.addEventListener("click", () => {
+        resetEditor(false);
+        loadDraftLocally();
+        updateMetaIndicators();
+        hideBanner();
+      });
+
+      [titleInput, bodyInput, categoriesInput, tagsInput, slugInput, dateInput, descInput, draftInput].forEach((el) => {
+        el.addEventListener("input", () => {
+          updateMetaIndicators();
+          saveDraftLocally();
+        });
+      });
+
+      // Auth modal events
+      authBtn.addEventListener("click", openAuthModal);
+      closeModalBtn.addEventListener("click", closeAuthModal);
+      authModal.addEventListener("click", (e) => { if (e.target === authModal) closeAuthModal(); });
+
+      saveTokenBtn.addEventListener("click", async () => {
+        const candidate = tokenInput.value.trim();
+        saveTokenBtn.disabled = true;
+        saveTokenBtn.textContent = "验证中…";
+        authModalMsg.style.color = "var(--text-secondary)";
+        authModalMsg.textContent = "正在连接 GitHub 验证权限…";
+
+        const res = await verifyToken(candidate);
+        saveTokenBtn.disabled = false;
+        saveTokenBtn.textContent = "验证并保存";
+
+        if (!res.ok) {
+          authModalMsg.style.color = "var(--danger)";
+          authModalMsg.textContent = res.message;
+          return;
+        }
+        token = candidate;
+        localStorage.setItem(STORAGE_TOKEN, token);
+        updateAuthUI();
+        closeAuthModal();
+        showBanner("success", "✅ GitHub Token 验证成功，已保存在本机浏览器。现在可以发布了！");
+      });
+
+      logoutBtn.addEventListener("click", () => {
+        token = "";
+        localStorage.removeItem(STORAGE_TOKEN);
+        tokenInput.value = "";
+        updateAuthUI();
+        closeAuthModal();
+        showBanner("info", "已清除本机保存的 Token。");
+      });
+
+      // Publish button
+      publishBtn.addEventListener("click", async () => {
+        hideBanner();
+        if (!token) {
+          openAuthModal();
+          return;
+        }
+        const title = titleInput.value.trim();
+        const body = bodyInput.value.trim();
+        if (!title) {
+          showBanner("warning", "请先填写文章标题。");
+          titleInput.focus();
+          return;
+        }
+        if (!body) {
+          showBanner("warning", "请先粘贴或输入文章正文。");
+          bodyInput.focus();
+          return;
+        }
+
+        const date = dateInput.value || todayLocalISO();
+        const slug = getEffectiveSlug();
+        const categories = parseList(categoriesInput.value);
+        const tags = parseList(tagsInput.value);
+        const description = descInput.value.trim();
+        const draft = draftInput.checked;
+
+        // If creating new post, check if slug already exists to prevent accidental overwrite
+        const isUpdate = Boolean(editingSlug);
+        publishBtn.disabled = true;
+        publishBtn.textContent = isUpdate ? "正在更新…" : "正在发布…";
+
+        try {
+          if (!isUpdate) {
+            const existsRes = await ghFetch(`${API_BASE}/contents/${CONTENT_PREFIX}/${encodeURIComponent(slug)}/index.md?ref=${BRANCH}`);
+            if (existsRes.ok) {
+              const okToOverwrite = confirm(`目录 "${slug}" 下已存在文章，是否覆盖更新？`);
+              if (!okToOverwrite) {
+                publishBtn.disabled = false;
+                publishBtn.textContent = "🚀 发布文章";
+                return;
+              }
+            }
+          }
+
+          const markdown = buildFrontMatterMarkdown({ title, date, slug, description, categories, tags, draft, body });
+          const { commitSha } = await publishAtomicCommit({
+            slug,
+            markdown,
+            images: queuedImages,
+            isUpdate,
+            title,
+          });
+
+          const postUrl = `${blogRootUrl()}${encodeURIComponent(slug)}/`;
+          resetEditor(true);
+          startDeployPolling(commitSha, postUrl, draft);
+        } catch (err) {
+          showBanner("error", `发布失败：${escapeHtml(err.message || String(err))}`);
+        } finally {
+          publishBtn.disabled = false;
+          publishBtn.textContent = editingSlug ? "💾 保存并更新文章" : "🚀 发布文章";
+        }
+      });
+
+      refreshPostsBtn.addEventListener("click", loadExistingPosts);
+
+      // Init
+      dateInput.value = todayLocalISO();
+      loadDraftLocally();
+      updateAuthUI();
+      updateMetaIndicators();
+    })();
+  </script>
+</body>
+</html>
